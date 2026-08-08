@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI Assistant Workshop – Trợ lý AI thông minh với Tool Calling, RAG, và SSE Streaming real-time" />
+  <meta name="keywords" content="AI Assistant, ChatGPT, Tool Calling, RAG, ChromaDB, FastAPI, Workshop" />
+  <title>AI Assistant Workshop | Build Your Own AI</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Favicon emoji -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>" />
+</head>
+<body>
+  <!-- Animated Background Orbs -->
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Main App Wrapper -->
+  <div class="app-wrapper">
+
+    <!-- ── Header ── -->
+    <header class="header" role="banner">
+      <div class="header-brand">
+        <div class="brand-icon" aria-hidden="true">🤖</div>
+        <div>
+          <div class="brand-name">AI Assistant</div>
+          <div class="brand-badge">Workshop Build Your Own AI</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="status-indicator" role="status" aria-live="polite">
+          <div id="status-dot" class="status-dot offline" title="Server status"></div>
+          <span id="status-text">Checking...</span>
+        </div>
+        <button id="model-btn" class="btn-icon" title="Chọn model AI" aria-label="Chọn model AI">
+          <span>⚙️</span>
+        </button>
+        <button id="upload-btn" class="btn-icon" title="Upload PDF vào Knowledge Base" aria-label="Upload PDF">
+          <span>📄</span>
+        </button>
+        <button id="clear-btn" class="btn-icon" title="Xóa lịch sử hội thoại" aria-label="Xóa hội thoại">
+          <span>🗑️</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ── Knowledge Base Banner ── -->
+    <div id="kb-banner" class="kb-banner empty" role="status">
+      <div class="kb-banner-left">
+        <span id="kb-banner-text">⚠️ Knowledge Base trống – Upload PDF để AI trả lời dựa trên tài liệu nội bộ</span>
+      </div>
+      <button id="kb-upload-btn" class="btn-upload" aria-label="Upload tài liệu PDF">+ Upload PDF</button>
+    </div>
+
+    <!-- ── Messages Container ── -->
+    <main id="messages-container" class="messages-container" role="log" aria-label="Hội thoại AI" aria-live="polite">
+
+      <!-- Welcome Screen -->
+      <div id="welcome-screen" class="welcome-screen">
+        <div class="welcome-icon" aria-hidden="true">🤖</div>
+        <h1 class="welcome-title">Xin chào! Tôi là AI Assistant</h1>
+        <p class="welcome-subtitle">
+          Được trang bị <strong>Tool Calling</strong>, <strong>RAG</strong>, và <strong>SSE Streaming</strong> real-time.
+          Hỏi tôi về thời tiết, tính toán, hoặc thông tin từ tài liệu nội bộ của bạn!
+        </p>
+        <!-- Suggestion Buttons -->
+        <div class="welcome-suggestions" role="group" aria-label="Câu hỏi gợi ý">
+          <button
+            class="suggestion-btn"
+            data-prompt="Thời tiết Hà Nội hôm nay thế nào? Có nên mang ô không?"
+            aria-label="Hỏi về thời tiết Hà Nội"
+          >
+            <span class="suggestion-emoji">🌤️</span>
+            <span>Thời tiết Hà Nội hôm nay?</span>
+          </button>
+          <button
+            class="suggestion-btn"
+            data-prompt="Tính cho tôi: căn bậc hai của 2 nhân với pi bình phương"
+            aria-label="Bài toán tính căn bậc hai"
+          >
+            <span class="suggestion-emoji">🧮</span>
+            <span>Tính √2 × π²</span>
+          </button>
+          <button
+            class="suggestion-btn"
+            data-prompt="Trong tài liệu nội bộ có thông tin gì về chính sách công ty?"
+            aria-label="Tìm trong tài liệu nội bộ"
+          >
+            <span class="suggestion-emoji">📚</span>
+            <span>Tìm trong tài liệu nội bộ</span>
+          </button>
+          <button
+            class="suggestion-btn"
+            data-prompt="Bây giờ là mấy giờ? Hôm nay là thứ mấy?"
+            aria-label="Xem giờ hiện tại"
+          >
+            <span class="suggestion-emoji">🕒</span>
+            <span>Bây giờ là mấy giờ?</span>
+          </button>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- ── Input Area ── -->
+    <footer class="input-area" role="contentinfo">
+      <div class="input-wrapper">
+        <textarea
+          id="message-input"
+          placeholder="Nhập câu hỏi của bạn... (Enter để gửi, Shift+Enter để xuống dòng)"
+          rows="1"
+          aria-label="Nhập tin nhắn"
+          autocomplete="off"
+          spellcheck="false"
+        ></textarea>
+        <div class="input-actions">
+          <span id="model-btn-label" style="font-size:11px; color:var(--text-muted); white-space:nowrap">Llama 3.3 70B</span>
+          <button
+            id="send-btn"
+            class="btn-send"
+            title="Gửi tin nhắn (Enter)"
+            aria-label="Gửi tin nhắn"
+          >➤</button>
+        </div>
+      </div>
+      <p class="input-hint">
+        AI có thể mắc lỗi. Hãy kiểm tra thông tin quan trọng.
+        &nbsp;|&nbsp;
+        <strong>Tool Calling</strong> · <strong>RAG</strong> · <strong>SSE Stream</strong>
+      </p>
+    </footer>
+
+  </div><!-- end .app-wrapper -->
+
+  <!-- ════════════════════════════════════════════
+       MODALS
+       ════════════════════════════════════════════ -->
+
+  <!-- Model Selection Modal -->
+  <div id="model-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="model-modal-title">
+    <div class="modal-card">
+      <h2 id="model-modal-title" class="modal-title">🧠 Chọn Model AI</h2>
+      <div id="model-options" role="listbox" aria-label="Danh sách model AI"></div>
+      <div class="modal-footer">
+        <button id="cancel-model" class="btn-modal cancel">Hủy</button>
+        <button id="confirm-model" class="btn-modal confirm">Áp dụng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF Upload Modal -->
+  <div id="upload-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="upload-modal-title">
+    <div class="modal-card">
+      <h2 id="upload-modal-title" class="modal-title">📄 Upload Tài Liệu PDF</h2>
+      <p style="font-size:13px; color:var(--text-secondary); margin-bottom:16px">
+        Upload file PDF để AI có thể trả lời câu hỏi dựa trên nội dung tài liệu của bạn.
+      </p>
+      <div id="upload-zone" class="upload-zone" role="button" tabindex="0" aria-label="Khu vực kéo thả hoặc chọn file PDF">
+        <span class="upload-zone-icon">📂</span>
+        <p class="upload-zone-text">Kéo thả file PDF vào đây</p>
+        <p class="upload-zone-hint">hoặc click để chọn file (tối đa 50MB)</p>
+      </div>
+      <input
+        type="file"
+        id="upload-file-input"
+        accept=".pdf"
+        style="display:none"
+        aria-label="Chọn file PDF"
+      />
+      <div id="upload-progress" class="upload-progress" role="status" aria-live="polite">
+        <span id="upload-progress-text">Đang xử lý...</span>
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancel-upload" class="btn-modal cancel">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" role="alert" aria-live="assertive"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

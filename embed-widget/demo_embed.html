@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Demo trang web mẫu nhúng AI Widget Embed – Workshop Build Your Own AI Assistant" />
+  <title>Demo Trang Web – AI Widget Embed</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" />
+  <style>
+    /* ─── Reset ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+      min-height: 100vh;
+    }
+
+    /* ─── Fake Website Header ─── */
+    header.site-header {
+      background: white;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0 48px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .site-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      color: #6366f1;
+    }
+
+    .site-logo-icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: white;
+    }
+
+    nav.site-nav { display: flex; gap: 32px; }
+    nav.site-nav a {
+      text-decoration: none;
+      color: #64748b;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    nav.site-nav a:hover { color: #6366f1; }
+
+    .nav-cta {
+      padding: 8px 20px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white !important;
+      border-radius: 8px;
+      font-weight: 600 !important;
+    }
+
+    /* ─── Hero Section ─── */
+    .hero {
+      padding: 80px 48px;
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: #ede9fe;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #7c3aed;
+      margin-bottom: 20px;
+    }
+
+    .hero-title {
+      font-size: 48px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: #0f172a;
+      margin-bottom: 20px;
+    }
+
+    .hero-title span {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-desc {
+      font-size: 16px;
+      color: #64748b;
+      line-height: 1.7;
+      margin-bottom: 32px;
+    }
+
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    .btn-primary {
+      padding: 14px 28px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+      box-shadow: 0 4px 16px rgba(99,102,241,0.35);
+    }
+
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(99,102,241,0.45); }
+
+    .btn-secondary {
+      padding: 14px 28px;
+      background: white;
+      color: #6366f1;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover { border-color: #6366f1; transform: translateY(-2px); }
+
+    .hero-visual {
+      background: linear-gradient(135deg, #0f0f1f, #1a1a2e);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 24px 80px rgba(99,102,241,0.2), 0 0 60px rgba(139,92,246,0.1);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .code-dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+    }
+
+    .code-pre {
+      font-family: 'Fira Code', 'Courier New', monospace;
+      font-size: 13.5px;
+      color: #a5b4fc;
+      line-height: 1.7;
+    }
+
+    .code-comment { color: #4b5563; }
+    .code-tag { color: #f472b6; }
+    .code-attr { color: #34d399; }
+    .code-val { color: #fbbf24; }
+    .code-highlight {
+      background: rgba(99,102,241,0.15);
+      border-left: 3px solid #6366f1;
+      padding: 8px 12px;
+      border-radius: 0 6px 6px 0;
+      margin: 4px 0;
+    }
+
+    /* ─── Features ─── */
+    .features {
+      padding: 60px 48px;
+      background: white;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .features-inner { max-width: 1100px; margin: 0 auto; }
+
+    .section-title {
+      text-align: center;
+      font-size: 32px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 12px;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      color: #64748b;
+      font-size: 15px;
+      margin-bottom: 48px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .feature-card {
+      padding: 28px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      transition: all 0.25s;
+    }
+
+    .feature-card:hover {
+      border-color: #6366f1;
+      box-shadow: 0 8px 32px rgba(99,102,241,0.12);
+      transform: translateY(-4px);
+    }
+
+    .feature-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 16px;
+    }
+
+    .feature-title { font-size: 16px; font-weight: 600; color: #0f172a; margin-bottom: 8px; }
+    .feature-desc { font-size: 13.5px; color: #64748b; line-height: 1.6; }
+
+    /* ─── Embed Code Section ─── */
+    .embed-section {
+      padding: 60px 48px;
+      background: linear-gradient(135deg, #0f0f1f, #1a1a2e);
+    }
+
+    .embed-inner { max-width: 800px; margin: 0 auto; text-align: center; }
+
+    .embed-section .section-title { color: white; }
+    .embed-section .section-subtitle { color: rgba(255,255,255,0.5); }
+
+    .embed-code-block {
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 24px;
+      margin: 0 auto 24px;
+      text-align: left;
+      position: relative;
+    }
+
+    .embed-code-block pre {
+      font-family: 'Fira Code', monospace;
+      font-size: 14px;
+      color: #a5b4fc;
+      line-height: 1.7;
+      overflow-x: auto;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      padding: 6px 14px;
+      background: rgba(99,102,241,0.2);
+      border: 1px solid rgba(99,102,241,0.4);
+      border-radius: 8px;
+      color: #a5b4fc;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .copy-btn:hover { background: rgba(99,102,241,0.4); color: white; }
+
+    .api-btns {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .api-btn {
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .api-btn.purple {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border: none;
+      color: white;
+    }
+
+    .api-btn.outline {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.8);
+    }
+
+    .api-btn:hover { transform: translateY(-2px); }
+
+    /* ─── Content Section ─── */
+    .content-section {
+      padding: 60px 48px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 24px;
+    }
+
+    .content-card {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+      transition: all 0.25s;
+    }
+
+    .content-card:hover { box-shadow: 0 8px 32px rgba(0,0,0,0.08); transform: translateY(-3px); }
+
+    .content-card-img {
+      width: 100%;
+      height: 160px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+    }
+
+    .content-card-body { padding: 20px; }
+    .content-card-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      background: #ede9fe;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #7c3aed;
+      margin-bottom: 10px;
+    }
+    .content-card-title { font-size: 15px; font-weight: 600; color: #0f172a; margin-bottom: 8px; }
+    .content-card-desc { font-size: 13px; color: #64748b; line-height: 1.5; }
+
+    /* ─── Footer ─── */
+    footer.site-footer {
+      background: #0f172a;
+      color: rgba(255,255,255,0.5);
+      text-align: center;
+      padding: 32px;
+      font-size: 13.5px;
+    }
+
+    footer.site-footer span { color: #6366f1; }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 768px) {
+      .hero { grid-template-columns: 1fr; padding: 48px 24px; }
+      .hero-visual { display: none; }
+      .hero-title { font-size: 32px; }
+      .features-grid, .content-grid { grid-template-columns: 1fr; }
+      .features, .embed-section, .content-section { padding: 40px 24px; }
+      nav.site-nav { display: none; }
+      header.site-header { padding: 0 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Fake Website Content ── -->
+  <header class="site-header" role="banner">
+    <div class="site-logo">
+      <div class="site-logo-icon">🚀</div>
+      <span>TechCorp Vietnam</span>
+    </div>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="#">Sản phẩm</a>
+      <a href="#">Giải pháp</a>
+      <a href="#">Tài liệu</a>
+      <a href="#">Blog</a>
+      <a href="#" class="nav-cta">Dùng thử</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <div class="hero-badge">⚡ Workshop Build Your Own AI</div>
+        <h1 class="hero-title" id="hero-title">
+          Nhúng <span>AI Assistant</span> vào Website chỉ 1 dòng
+        </h1>
+        <p class="hero-desc">
+          Demo trang web mẫu để minh họa tính năng nhúng AI Widget.
+          Chat bubble ở góc phải màn hình chính là AI Assistant của bạn!
+          Thử click vào và hỏi về thời tiết, tính toán, hoặc tài liệu nội bộ.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="window.AIWidget?.open()">
+            💬 Mở AI Assistant
+          </button>
+          <button class="btn-secondary" onclick="window.AIWidget?.send('Giới thiệu về bản thân bạn?')">
+            🤖 Hỏi AI ngay
+          </button>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="code-header">
+          <div class="code-dot" style="background:#ef4444"></div>
+          <div class="code-dot" style="background:#f59e0b"></div>
+          <div class="code-dot" style="background:#10b981"></div>
+          <span style="color:rgba(255,255,255,0.3);font-size:12px;margin-left:8px">demo_embed.html</span>
+        </div>
+        <div class="code-pre">
+          <div class="code-comment">&lt;!-- Toàn bộ website của bạn --&gt;</div>
+          <div>&lt;<span class="code-tag">!DOCTYPE</span> html&gt;</div>
+          <div>&lt;<span class="code-tag">html</span>&gt;</div>
+          <div>&nbsp;&nbsp;&lt;<span class="code-tag">head</span>&gt;...&lt;/<span class="code-tag">head</span>&gt;</div>
+          <div>&nbsp;&nbsp;&lt;<span class="code-tag">body</span>&gt;</div>
+          <br>
+          <div class="code-comment">&nbsp;&nbsp;&nbsp;&nbsp;&lt;!-- Chỉ cần thêm 1 dòng này --&gt;</div>
+          <div class="code-highlight">
+            &nbsp;&nbsp;&nbsp;&nbsp;&lt;<span class="code-tag">script</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-attr">src</span>="<span class="code-val">widget.js</span>"<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-attr">data-api</span>="<span class="code-val">http://localhost:8000</span>"<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&gt;&lt;/<span class="code-tag">script</span>&gt;
+          </div>
+          <br>
+          <div>&nbsp;&nbsp;&lt;/<span class="code-tag">body</span>&gt;</div>
+          <div>&lt;/<span class="code-tag">html</span>&gt;</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features" aria-labelledby="features-title">
+      <div class="features-inner">
+        <h2 class="section-title" id="features-title">Tính năng nổi bật</h2>
+        <p class="section-subtitle">AI Assistant với đầy đủ công nghệ hiện đại</p>
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">🌤️</div>
+            <h3 class="feature-title">Tool Calling</h3>
+            <p class="feature-desc">AI tự động gọi các công cụ như tra thời tiết, tính toán, tìm kiếm dữ liệu khi cần thiết.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📚</div>
+            <h3 class="feature-title">RAG + Vector DB</h3>
+            <p class="feature-desc">Upload tài liệu PDF, AI sẽ đọc và trả lời dựa trên nội dung thực tế từ tài liệu của bạn.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3 class="feature-title">SSE Streaming</h3>
+            <p class="feature-desc">Câu trả lời hiện ra từng chữ theo thời gian thực, trải nghiệm mượt mà như ChatGPT.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🔌</div>
+            <h3 class="feature-title">1 Dòng Embed</h3>
+            <p class="feature-desc">Nhúng AI vào bất kỳ website nào chỉ với 1 thẻ &lt;script&gt;, không cần framework.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🔒</div>
+            <h3 class="feature-title">Shadow DOM</h3>
+            <p class="feature-desc">Widget hoàn toàn cách ly CSS, không ảnh hưởng đến giao diện website gốc của bạn.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🌐</div>
+            <h3 class="feature-title">Page Context</h3>
+            <p class="feature-desc">Widget tự động đọc URL và tiêu đề trang, AI hiểu ngữ cảnh bạn đang xem gì.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Embed Code -->
+    <section class="embed-section" aria-labelledby="embed-title">
+      <div class="embed-inner">
+        <h2 class="section-title" id="embed-title">Nhúng vào Website của bạn</h2>
+        <p class="section-subtitle">Chỉ cần thêm 1 dòng script vào trước thẻ &lt;/body&gt;</p>
+        <div class="embed-code-block">
+          <pre id="embed-code-text">&lt;script
+  src="./embed-widget/widget.js"
+  data-api="http://localhost:8000"
+  data-title="AI Assistant"
+  data-color="#6366f1"
+  data-model="gpt-4o-mini"
+&gt;&lt;/script&gt;</pre>
+          <button class="copy-btn" onclick="copyEmbedCode()" id="copy-btn">📋 Copy</button>
+        </div>
+        <div class="api-btns">
+          <button class="api-btn purple" onclick="window.AIWidget?.open()">💬 Mở Widget</button>
+          <button class="api-btn outline" onclick="window.AIWidget?.send('Trang này nói về chủ đề gì?')">🔍 Test Page Context</button>
+          <button class="api-btn outline" onclick="window.AIWidget?.send('Thời tiết TP.HCM hôm nay?')">🌤️ Test Weather Tool</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Content Cards (fake blog posts) -->
+    <section class="content-section" aria-labelledby="content-title">
+      <h2 class="section-title" id="content-title" style="margin-bottom:36px">Bài viết mới nhất</h2>
+      <div class="content-grid">
+        <article class="content-card">
+          <div class="content-card-img">🤖</div>
+          <div class="content-card-body">
+            <span class="content-card-tag">AI</span>
+            <h3 class="content-card-title">Tool Calling là gì? Hướng dẫn từ A-Z</h3>
+            <p class="content-card-desc">Tìm hiểu cách LLM gọi hàm Python để lấy dữ liệu thực tế và thực hiện hành động.</p>
+          </div>
+        </article>
+        <article class="content-card">
+          <div class="content-card-img">📚</div>
+          <div class="content-card-body">
+            <span class="content-card-tag">RAG</span>
+            <h3 class="content-card-title">RAG với ChromaDB: Upload PDF và truy vấn</h3>
+            <p class="content-card-desc">Hướng dẫn xây dựng hệ thống RAG hoàn chỉnh với ChromaDB và sentence-transformers.</p>
+          </div>
+        </article>
+        <article class="content-card">
+          <div class="content-card-img">⚡</div>
+          <div class="content-card-body">
+            <span class="content-card-tag">FastAPI</span>
+            <h3 class="content-card-title">SSE Streaming với FastAPI: Real-time AI Response</h3>
+            <p class="content-card-desc">Cách triển khai Server-Sent Events để stream câu trả lời AI theo thời gian thực.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <p>© 2024 AI Assistant Workshop · Được tạo bởi <span>AnhNH136 + HungNQ</span></p>
+    <p style="margin-top:8px;font-size:12px">Demo trang web nhúng Widget · Build Your Own AI Assistant</p>
+  </footer>
+
+  <!-- ══════════════════════════════════════════════════════
+       AI WIDGET EMBED – Đây là dòng duy nhất cần thêm!
+       ══════════════════════════════════════════════════════ -->
+  <script
+    src="./widget.js"
+    data-api="http://localhost:8000"
+    data-title="AI Assistant"
+    data-color="#6366f1"
+    data-model="gpt-4o-mini"
+    data-welcome="Xin chào! 👋 Tôi có thể giúp bạn tìm hiểu về sản phẩm, chính sách công ty, hoặc bất kỳ câu hỏi nào khác!"
+    data-placeholder="Hỏi tôi về sản phẩm, chính sách, hoặc bất kỳ điều gì..."
+  ></script>
+
+  <script>
+    function copyEmbedCode() {
+      const code = document.getElementById("embed-code-text").textContent;
+      navigator.clipboard.writeText(code).then(() => {
+        const btn = document.getElementById("copy-btn");
+        btn.textContent = "✅ Đã copy!";
+        setTimeout(() => { btn.textContent = "📋 Copy"; }, 2500);
+      });
+    }
+  </script>
+
+</body>
+</html>
